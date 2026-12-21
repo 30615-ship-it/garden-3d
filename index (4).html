@@ -1,0 +1,131 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สวนอัจฉริยะ 3 มิติ</title>
+<meta name="claude:search" content="ระบบรดน้ำต้นไม้อัตโนมัติ 3 มิติแบบจำลอง มีแดชบอร์ด ควบคุมปั๊มและสปริงเกอร์ 4 โซน ตั้งเวลา และรายงาน สำหรับเรียนรู้ Smart Farm และ IoT">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4f2ee;--card:#ffffffb8;--ink:#10362c;--g:#17875a;--b:#1786c4;--line:#17875a30;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b201c;--card:#163a32c0;--ink:#e4f6ef;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b201c;--card:#163a32c0;--ink:#e4f6ef;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:15px Anuphan,sans-serif;color:var(--ink);background:linear-gradient(150deg,var(--bg),#1786c433) fixed,var(--bg);min-height:100vh;display:flex}
+nav{width:180px;padding:16px;display:flex;flex-direction:column;gap:8px}main{flex:1;min-width:0;padding:16px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 12px}
+button{cursor:pointer}button.on{background:var(--g);color:#fff}.stop{background:#c73b32;color:#fff}
+.c{background:var(--card);backdrop-filter:blur(12px);border:1px solid #ffffff55;border-radius:18px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.grid .c{margin:0}
+.big{font-size:26px;font-weight:700}h1{font-size:21px;margin:0 0 10px}h3{margin:0 0 8px;font-size:16px}
+progress{width:100%;accent-color:var(--b)}#view{height:460px;padding:0;overflow:hidden;position:relative}
+.tools{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap}
+section{display:none}section.act{display:block}table{width:100%;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid var(--line);text-align:left}
+label{display:inline-block;margin:4px 8px 4px 0}input[type=number]{width:75px}
+@media(max-width:700px){body{display:block}nav{width:auto;flex-direction:row;flex-wrap:wrap}#view{height:360px}}
+</style></head><body>
+<nav><b>🌱 สวนอัจฉริยะ</b><button data-p="home" class="on">ภาพรวม</button><button data-p="ctl">ควบคุม</button><button data-p="sch">ตั้งเวลา</button><button data-p="rep">รายงาน</button><button data-p="iot">IoT</button><div style="flex-shrink:0;font-size:13px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">ผู้จัดทำ<br><b>นายธราเทพ กาดำ</b><br>ชั้น 4/12 เลขที่ 33</div></nav>
+<main><h1>ระบบรดน้ำต้นไม้อัตโนมัติ 3 มิติ</h1>
+<p style="margin:0 0 12px;font-weight:700">ผู้จัดทำ: นายธราเทพ กาดำ ชั้น 4/12 เลขที่ 33</p>
+<div class="c">🧪 <b>โหมดจำลอง</b> ยังไม่ได้เชื่อมต่ออุปกรณ์จริง ค่าทั้งหมดเป็นข้อมูลสมมติ <span id="msg"></span></div>
+<section id="home" class="act"><div class="grid" id="stats"></div><br>
+<div class="c" id="view"><div class="tools"><button id="iso">Isometric</button><button id="top">มุมบน</button><button id="zin">＋</button><button id="zout">－</button></div></div>
+<div class="c" id="info">คลิกต้นไม้ แปลง ถังน้ำ ปั๊ม หรือเซนเซอร์เพื่อดูข้อมูล (ลากเพื่อหมุน คลิกขวาลากเพื่อเลื่อน)</div></section>
+<section id="ctl"><div class="c"><button id="mode"></button> <button id="pump"></button> <button id="estop" class="stop"></button> <button id="fill">เติมน้ำเต็มถัง</button></div><div class="grid" id="zones"></div></section>
+<section id="sch"><div class="c"><h3>เพิ่มตารางรดน้ำ</h3><label>เวลา <input type="time" id="st" value="06:00"></label><label>วัน <select id="sd"></select></label><label>โซน <select id="sz"></select></label><label>วินาที <input type="number" id="sl" value="15" min="1"></label><button id="add">เพิ่มตาราง</button><p>ทำงานตามนาฬิกาเครื่องขณะเปิดหน้านี้ไว้</p></div><div class="c" id="slist"></div></section>
+<section id="rep"><div class="grid"><div class="c"><h3>ความชื้นดิน (%)</h3><canvas id="c1"></canvas></div><div class="c"><h3>น้ำรายวัน (ลิตร)</h3><canvas id="c2"></canvas></div></div><br><div class="c" id="zr"></div><div class="c"><h3>ประวัติการทำงาน</h3><button id="csv">ส่งออก CSV</button> <button id="reset">ล้างข้อมูล</button><table id="log"></table></div></section>
+<section id="iot"><div class="c"><h3>แนวทางต่อยอดฮาร์ดแวร์ (ยังไม่เชื่อมต่อ)</h3><p>Soil Moisture Sensor + DHT22 → ESP32 / ESP32-C3 → MQTT Broker → เว็บนี้<br>เว็บ → MQTT → ESP32 → Relay Module → ปั๊มน้ำและโซลินอยด์วาล์ว</p><table><tr><th>Topic ตัวอย่าง</th><th>ข้อมูล</th></tr><tr><td>garden/zoneA/soil</td><td>{"moisture":45}</td></tr><tr><td>garden/air</td><td>{"t":31,"h":62}</td></tr><tr><td>garden/zoneA/valve/set</td><td>ON / OFF</td></tr></table><p>ในโค้ด ฟังก์ชัน <code>readSensors()</code> คือส่วนจำลองเซนเซอร์ และ <code>driveOutputs()</code> คือจุดที่จะส่งคำสั่งไปยังอุปกรณ์</p></div></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),Z=['A ไม้ดอก','B ไม้ประดับ','C ผักสวนครัว','D ไม้ผล'],COL=['#e0569b','#17875a','#d98b12','#1786c4'],DAYS=['ทุกวัน','อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'],CAP=1000;
+const fresh=()=>({auto:true,manualPump:false,estop:false,tank:800,temp:31,hum:62,z:[25,58,45,70].map(m=>({m,min:35,target:70,dur:15,valve:false,left:0,on:false,used:0,useful:0,n:0})),sch:['06:00','12:00','16:00','18:00'].map((t,i)=>({t,d:0,z:i,l:15})),log:[],daily:{},hist:[]});
+let S=fresh();try{const v=JSON.parse(localStorage.getItem('garden'));if(v&&v.z)S=v}catch(e){}
+let pumping=false,tick=0;const fired={};
+const off=[-9,4,-3,8];
+const moist=(i,j)=>Math.max(0,Math.min(100,Math.round(S.z[i].m+off[j])));
+const level=m=>m<=30?['ดินแห้ง ต้องรดน้ำ','#d6453c']:m<=50?['ความชื้นต่ำ','#d98b12']:m<=80?['เหมาะสม','#17875a']:['ความชื้นสูง','#1786c4'];
+const log=t=>{S.log.unshift([new Date().toLocaleString('th-TH'),t]);S.log.length=Math.min(S.log.length,200)};
+const today=()=>new Date().toLocaleDateString('sv');
+function readSensors(){S.z.forEach(z=>z.m=Math.max(0,Math.min(100,z.m+(z.on?2.5:-.2-Math.random()*.2))));S.temp=Math.max(26,Math.min(37,S.temp+Math.random()*.4-.2));S.hum=Math.max(45,Math.min(85,S.hum+Math.random()-.5))}
+function driveOutputs(){const low=S.tank<=50;
+S.z.forEach((z,i)=>{if(S.auto&&!S.estop){if(z.m<z.min)z.valve=true;if(z.m>=z.target&&z.left<=0)z.valve=false}
+const on=!S.estop&&!low&&(z.left>0||z.valve&&(S.auto||S.manualPump));
+if(on!==z.on){z.on=on;if(on)z.n++;log(`โซน ${Z[i]}: ${on?'เริ่ม':'หยุด'}รดน้ำ (ความชื้น ${Math.round(z.m)}%)`)}});
+const p=!S.estop&&!low&&(S.z.some(z=>z.on)||!S.auto&&S.manualPump);
+if(p!==pumping){pumping=p;log(p?'เปิดปั๊มน้ำ':'ปิดปั๊มน้ำ')}}
+function step(){tick++;readSensors();
+S.z.forEach(z=>{if(z.on){const l=Math.min(3,S.tank);S.tank-=l;z.used+=l;if(z.m<=z.target)z.useful+=l;S.daily[today()]=(S.daily[today()]||0)+l}if(z.left>0&&!S.estop&&S.tank>50&&!--z.left)z.valve=false});
+const n=new Date(),hm=n.toTimeString().slice(0,5);
+S.sch.forEach((s,k)=>{const key=today()+hm+k+s.z;if(s.t===hm&&(!s.d||s.d-1===n.getDay())&&!fired[key]){fired[key]=1;if(!S.estop){S.z[s.z].left=s.l;log(`ตารางเวลาสั่งรดโซน ${Z[s.z]}`)}}});
+driveOutputs();
+if(tick%5==1){S.hist.push([n.toLocaleTimeString('th-TH'),...S.z.map(z=>Math.round(z.m))]);S.hist=S.hist.slice(-40)}
+render()}
+function save(){try{localStorage.setItem('garden',JSON.stringify(S))}catch(e){}}
+function act(){driveOutputs();render()}
+$('zones').innerHTML=Z.map((n,i)=>`<div class="c"><h3 style="color:${COL[i]}">โซน ${n}</h3><div id="zs${i}"></div><progress id="zp${i}" max="100"></progress><br><button id="zv${i}"></button> <button id="zt${i}"></button><br><label>เริ่มรดเมื่อต่ำกว่า % <input type="number" data-z="${i}" data-k="min"></label><label>เป้าหมาย % <input type="number" data-z="${i}" data-k="target"></label><label>ระยะเวลา (วินาที) <input type="number" data-z="${i}" data-k="dur"></label></div>`).join('');
+const fillInputs=()=>document.querySelectorAll('[data-z]').forEach(e=>e.value=S.z[e.dataset.z][e.dataset.k]);
+document.querySelectorAll('[data-z]').forEach(e=>e.onchange=()=>{const z=S.z[e.dataset.z];z[e.dataset.k]=Math.max(1,Math.min(e.dataset.k=='dur'?600:100,+e.value||1));if(z.min>=z.target)z.min=z.target-1;fillInputs();act()});
+Z.forEach((n,i)=>{$('zv'+i).onclick=()=>{const z=S.z[i];if(S.estop)return;S.auto=false;z.valve=!z.valve;z.left=0;if(z.valve)S.manualPump=true;act()};$('zt'+i).onclick=()=>{if(S.estop)return;S.z[i].left=S.z[i].dur;act()}});
+$('mode').onclick=()=>{S.auto=!S.auto;S.manualPump=false;S.z.forEach(z=>{z.valve=false;z.left=0});act()};
+$('pump').onclick=()=>{if(S.estop)return;if(S.auto){S.auto=false;S.manualPump=!pumping}else S.manualPump=!S.manualPump;if(!S.manualPump)S.z.forEach(z=>{z.valve=false;z.left=0});act()};
+$('estop').onclick=()=>{S.estop=!S.estop;S.manualPump=false;S.z.forEach(z=>{z.valve=false;z.left=0});log(S.estop?'หยุดฉุกเฉิน':'ยกเลิกหยุดฉุกเฉิน');act()};
+$('fill').onclick=()=>{S.tank=CAP;log('เติมน้ำเต็มถัง');act()};
+$('sd').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');$('sz').innerHTML=Z.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+function schedules(){$('slist').innerHTML='<table><tr><th>เวลา</th><th>วัน</th><th>โซน</th><th>วินาที</th><th></th></tr>'+S.sch.map((s,i)=>`<tr><td>${s.t}</td><td>${DAYS[s.d]}</td><td>${Z[s.z]}</td><td>${s.l}</td><td><button data-del="${i}">ลบ</button></td></tr>`).join('')+'</table>';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.sch.splice(b.dataset.del,1);schedules();save()})}
+$('add').onclick=()=>{if(!$('st').value)return;S.sch.push({t:$('st').value,d:+$('sd').value,z:+$('sz').value,l:Math.max(1,+$('sl').value||15)});schedules();save()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('act',s.id==b.dataset.p));render();resize()});
+$('reset').onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}delete b.dataset.ok;b.textContent='ล้างข้อมูล';S=fresh();fillInputs();schedules();act()};
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d);
+$('csv').onclick=async()=>{const data='\ufeff'+[['เวลา','เหตุการณ์'],...S.log,[],['โซน','น้ำ(ลิตร)','จำนวนครั้ง'],...S.z.map((z,i)=>[Z[i],z.used,z.n])].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');try{if(dl)await dl.save({filename:'garden.csv',data});else{const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(data);a.download='garden.csv';a.click()}}catch(e){$('msg').textContent='ไม่ได้บันทึกไฟล์ CSV'}};
+let c1,c2;if(window.Chart){c1=new Chart($('c1'),{type:'line',data:{labels:[],datasets:Z.map((n,i)=>({label:n,borderColor:COL[i],data:[],pointRadius:0}))},options:{animation:false,scales:{y:{min:0,max:100}}}});c2=new Chart($('c2'),{type:'bar',data:{labels:[],datasets:[{label:'ลิตร',backgroundColor:'#1786c4',data:[]}]},options:{animation:false}})}
+function render(){const all=S.z.flatMap((z,i)=>off.map((o,j)=>moist(i,j))),avg=Math.round(all.reduce((a,b)=>a+b)/16),use=S.daily[today()]||0;
+const card=(t,v,x='')=>`<div class="c">${t}<div class="big">${v}</div>${x}</div>`;
+$('stats').innerHTML=card('ต้นไม้ทั้งหมด','16 ต้น')+card('กำลังได้รับน้ำ',S.z.filter(z=>z.on).length*4+' ต้น')+card('ความชื้นดินเฉลี่ย',`<span style="display:inline-grid;place-items:center;width:70px;height:70px;border-radius:50%;background:radial-gradient(var(--bg) 55%,#0000 57%),conic-gradient(${level(avg)[1]} ${avg}%,var(--line) 0);font-size:18px">${avg}%</span>`)+card('อากาศ',`${S.temp.toFixed(1)}°C`,'ความชื้น '+Math.round(S.hum)+'%')+card('น้ำในถัง',Math.round(S.tank)+' ล.',`<progress max="${CAP}" value="${S.tank}"></progress>${S.tank<=50?'⚠️ น้ำต่ำ ล็อกปั๊ม':''}`)+card('ปั๊มน้ำ',pumping?'💧 ทำงาน':'หยุด',S.auto?'โหมดอัตโนมัติ':'โหมดสั่งเอง')+card('ใช้น้ำวันนี้',use+' ล.')+card('รดน้ำล่าสุด','',(S.log.filter(l=>l[1].includes('รดน้ำ (')).slice(0,2).map(l=>l[1]).join('<br>'))||'ยังไม่มี');
+$('mode').textContent=S.auto?'โหมด: อัตโนมัติ':'โหมด: สั่งเอง';$('pump').textContent=pumping?'ปิดปั๊มน้ำ':'เปิดปั๊มน้ำ';$('pump').className=pumping?'on':'';$('estop').textContent=S.estop?'ยกเลิกหยุดฉุกเฉิน':'หยุดฉุกเฉิน';
+S.z.forEach((z,i)=>{const m=Math.round(z.m);$('zs'+i).textContent=`${m}% ${level(m)[0]}${z.left?' เหลือ '+z.left+' วิ':''}`;$('zp'+i).value=m;$('zv'+i).textContent=z.on?'ปิดสปริงเกอร์':z.valve?'ยกเลิกคำสั่ง':'เปิดสปริงเกอร์';$('zv'+i).className=z.on?'on':'';$('zt'+i).textContent='รดตามเวลา '+z.dur+' วิ'});
+$('log').innerHTML=S.log.slice(0,30).map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
+$('zr').innerHTML='<h3>รายงานแยกโซนและประสิทธิภาพน้ำ</h3><table><tr><th>โซน</th><th>ครั้ง</th><th>ลิตร</th><th>ประสิทธิภาพ</th></tr>'+S.z.map((z,i)=>`<tr><td>${Z[i]}</td><td>${z.n}</td><td>${z.used}</td><td>${z.used?Math.round(z.useful/z.used*100)+'%':'-'}</td></tr>`).join('')+'</table><small>ประสิทธิภาพ = สัดส่วนน้ำที่จ่ายขณะความชื้นยังไม่เกินเป้าหมาย</small>';
+if(c1){c1.data.labels=S.hist.map(h=>h[0]);c1.data.datasets.forEach((d,i)=>d.data=S.hist.map(h=>h[i+1]));c1.update();const k=Object.keys(S.daily).slice(-7);c2.data.labels=k;c2.data.datasets[0].data=k.map(x=>S.daily[x]);c2.update()}
+if(sel)$('info').textContent=sel();save()}
+let sel=null,resize=()=>{};
+function init3D(){const V=$('view'),R=new THREE.WebGLRenderer({antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,200),ctr=new THREE.OrbitControls(cam,R.domElement),picks=[];
+V.prepend(R.domElement);R.setPixelRatio(Math.min(devicePixelRatio,2));sc.add(new THREE.HemisphereLight(0xffffff,0x44664f,1.1));
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+const add=(g,c,x,y,z,info,p=sc)=>{const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);p.add(m);if(info){m.userData.info=info;picks.push(m)}return m};
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(r,h)=>new THREE.CylinderGeometry(r,r,h,12),ball=r=>new THREE.SphereGeometry(r,10,8),cone=(r,h)=>new THREE.ConeGeometry(r,h,8);
+add(box(19,.4,13),0x8fbf72,0,-.3,0);
+const labels=[],drops=[];
+[[-4,-3],[4,-3],[-4,3],[4,3]].forEach(([x,z],i)=>{
+add(box(6,.3,4.4),0x7a5236,x,0,z,()=>`โซน ${Z[i]} • ความชื้น ${Math.round(S.z[i].m)}% • เป้าหมาย ${S.z[i].target}% • ${S.z[i].on?'กำลังรดน้ำ':'ไม่ได้รด'}`);
+[[-2,-1.2],[2,-1.2],[-2,1.2],[2,1.2]].forEach(([a,b],j)=>{const g=new THREE.Group();g.position.set(x+a,.15,z+b);sc.add(g);
+const info=()=>{const m=moist(i,j);return `ต้น ${'ABCD'[i]}${j+1} (${['ดาวเรือง','เฟิร์น','พริก','มะม่วง'][i]}) • ความชื้นดิน ${m}% • ${level(m)[0]}`},P=(geo,c,px,py,pz)=>add(geo,c,px,py,pz,info,g);
+if(i==0){P(cyl(.05,.8),0x2e7d42,0,.4,0);P(ball(.3),[0xf5a623,0xe0569b,0xffd21f,0xb65bd6][j],0,.9,0)}
+else if(i==1){P(cone(.55,.8),0x1f7a4d,0,.4,0);P(cone(.4,.7),0x35a36b,0,.85,0)}
+else if(i==2){[[0,0],[.3,.2],[-.3,.1]].forEach(([p,q])=>P(ball(.3),0x5fbf45,p,.2,q));P(cone(.08,.3),0xd6453c,.1,.5,.25)}
+else{P(cyl(.12,.9),0x6b4a2b,0,.45,0);P(ball(.6),0x2f8f46,0,1.25,0);P(ball(.14),0xffb224,.5,1.1,.25);P(ball(.14),0xffb224,-.35,1.3,.45)}
+const cv=document.createElement('canvas');cv.width=128;cv.height=56;const t=new THREE.CanvasTexture(cv),s=new THREE.Sprite(new THREE.SpriteMaterial({map:t}));s.scale.set(1.15,.5,1);s.position.y=2.25;g.add(s);labels.push({cv,t,i,j,last:-1})});
+add(cyl(.08,1.3),0xdfe8ee,x,.75,z);add(ball(.2),0x1786c4,x,1.45,z,()=>`สปริงเกอร์โซน ${'ABCD'[i]} • ${S.z[i].on?'เปิด':'ปิด'}`);
+add(box(.25,.6,.12),0x222f38,x+.8,.45,z,()=>`เซนเซอร์ความชื้นดินโซน ${'ABCD'[i]} (จำลอง) • ${Math.round(S.z[i].m)}%`);
+add(box(Math.abs(x),.14,.14),0xf4f7f8,x/2,.2,z);
+const n=220,pos=new Float32Array(n*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x4fc3ff,size:.11}));pts.frustumCulled=false;sc.add(pts);drops.push({pts,pos,x,z,i,n})});
+add(box(.16,.16,10),0xf4f7f8,0,.2,-1);
+const tankInfo=()=>`ถังเก็บน้ำ • ${Math.round(S.tank)}/${CAP} ลิตร`;
+const shell=add(cyl(1,2.4),0xbfe6ff,0,1.2,-5.4,tankInfo);shell.material.transparent=true;shell.material.opacity=.35;
+const water=add(cyl(.9,2.3),0x1786c4,0,1.2,-5.4);
+const pm=add(box(.9,.6,.7),0x555f66,1.8,.3,-5.4,()=>`ปั๊มน้ำ • ${pumping?'ทำงาน':'หยุด'}`),fan=add(box(.6,.1,.1),0xffffff,1.8,.68,-5.4);add(box(1,.14,.14),0xf4f7f8,.9,.2,-5.4);
+const flow=[0,1,2,3,4,5].map(()=>add(ball(.13),0x1786c4,0,.25,0));
+const view=(x,y,z)=>{cam.position.set(x,y,z);ctr.target.set(0,0,-.5);ctr.update()};view(11,11,13);
+$('iso').onclick=()=>view(11,11,13);$('top').onclick=()=>view(0,21,-.4);
+const zoom=f=>{cam.position.sub(ctr.target).multiplyScalar(f).add(ctr.target);ctr.update()};$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
+resize=()=>{const w=V.clientWidth,h=V.clientHeight;if(!w)return;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<600?62:45;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
+let down;R.domElement.onpointerdown=e=>down=[e.clientX,e.clientY];
+R.domElement.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);const h=ray.intersectObjects(picks)[0];if(h){sel=h.object.userData.info;$('info').textContent=sel()}};
+(function loop(ms=0){requestAnimationFrame(loop);const t=ms/1000;
+labels.forEach(l=>{const m=moist(l.i,l.j);if(m===l.last)return;l.last=m;const c=l.cv.getContext('2d');c.fillStyle=level(m)[1];c.fillRect(0,0,128,56);c.fillStyle='#fff';c.font='bold 34px sans-serif';c.textAlign='center';c.fillText(m+'%',64,40);l.t.needsUpdate=true});
+drops.forEach(d=>{d.pts.visible=S.z[d.i].on;if(!d.pts.visible)return;for(let k=0;k<d.n;k++){const u=(t+k/d.n*7.3)%1,a=k*2.4,r=u*(1+k%7*.28);d.pos.set([d.x+Math.cos(a)*r,1.45+2.6*u-4*u*u,d.z+Math.sin(a)*r],k*3)}d.pts.geometry.attributes.position.needsUpdate=true});
+const h=Math.max(.01,S.tank/CAP);water.scale.y=h;water.position.y=1.15*h;
+pm.material.color.set(pumping?0x17a866:0x555f66);if(pumping)fan.rotation.y+=.3;
+flow.forEach((f,k)=>{f.visible=pumping;f.position.z=-5+((t*3+k*1.5)%9)});
+R.render(sc,cam)})()}
+fillInputs();schedules();
+try{init3D()}catch(e){$('info').textContent='อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้ ส่วนอื่นยังใช้งานได้'}
+act();setInterval(step,1000);
+</script></body></html>
